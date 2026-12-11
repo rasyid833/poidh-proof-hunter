@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>POIDH: PROOF HUNTER — Adventure</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:#172a37;image-rendering:pixelated}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800;text-shadow:2px 2px #14202b;font-size:14px}
+.pill{background:#101827cc;border:2px solid #8ba3a8;border-radius:12px;padding:7px 10px}
+#mission{position:fixed;top:52px;left:50%;transform:translateX(-50%);background:#101827d9;border:1px solid #8ba3a8;border-radius:10px;padding:7px 12px;font-size:12px;text-align:center;max-width:90vw}
+#controls{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.cluster{display:flex;gap:12px;pointer-events:auto}
+.ctrl{width:64px;height:64px;border-radius:18px;border:2px solid #d5e6dc;background:#233c48dd;color:white;font-size:27px;font-weight:900;box-shadow:0 5px #101827;touch-action:none;user-select:none}
+.ctrl:active{transform:translateY(3px);box-shadow:0 2px #101827;background:#3d6470}
+#jump{width:78px;height:78px;background:#a55a27dd}
+#overlay{position:fixed;inset:0;background:#07111deF;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center}
+.panel{max-width:440px;background:#1c3040;border:3px solid #a7c5b7;border-radius:20px;padding:24px;box-shadow:0 12px #09121c}
+h1{font-size:clamp(25px,7vw,38px);line-height:1.05;margin:0 0 10px;color:#ffe18a}
+p{line-height:1.5;color:#d7e5df}
+.start{border:0;border-radius:12px;background:#f0b84d;color:#18212b;font-size:18px;font-weight:900;padding:14px 24px;margin-top:8px}
+.small{font-size:12px;color:#b8c9c5}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:#101827ed;border:2px solid #f0c76a;border-radius:12px;padding:12px 18px;font-weight:900;display:none;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="pill">📷 Proof: <span id="proof">0</span>/8</div><div class="pill">⭐ Score: <span id="score">0</span></div><div class="pill">❤️ <span id="lives">3</span></div></div>
+<div id="mission">MISSION: Find 8 proof fragments and reach the bounty chest!</div>
+<div id="controls">
+ <div class="cluster"><button class="ctrl" id="left" aria-label="Left">◀</button><button class="ctrl" id="right" aria-label="Right">▶</button></div>
+ <button class="ctrl" id="jump" aria-label="Jump">⬆</button>
+</div>
+<div id="toast"></div>
+<div id="overlay"><div class="panel"><h1>POIDH:<br>PROOF HUNTER</h1><p>Adventure into the wild, collect 8 proof fragments, dodge the slime creatures, and find the hidden bounty chest.</p><p class="small">Touch ◀ ▶ to move · ⬆ to jump. Works in your phone browser.</p><button class="start" id="start">START ADVENTURE</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,scale=1;
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;scale=devicePixelRatio;ctx.setTransform(scale,0,0,scale,0,0)}
+addEventListener('resize',resize);resize();
+const worldW=2300, floorY=0;
+let player,proofs,slimes,score,lives,camera,active,won,toastTimer=0;
+const keys={left:false,right:false};
+const platforms=[{x:0,y:0,w:worldW,h:90},{x:310,y:-115,w:150,h:18},{x:600,y:-190,w:155,h:18},{x:930,y:-125,w:180,h:18},{x:1270,y:-205,w:170,h:18},{x:1640,y:-130,w:180,h:18},{x:1930,y:-205,w:160,h:18}];
+function reset(){player={x:70,y:-60,vx:0,vy:0,w:34,h:46,on:false,inv:0};proofs=[{x:220,y:-90},{x:375,y:-155},{x:675,y:-230},{x:840,y:-90},{x:1010,y:-165},{x:1350,y:-245},{x:1720,y:-170},{x:1990,y:-245}].map(p=>({...p,got:false}));slimes=[{x:500,y:-42,v:1.2,min:470,max:570},{x:1120,y:-42,v:1.5,min:1080,max:1200},{x:1530,y:-42,v:1.3,min:1490,max:1600},{x:1850,y:-42,v:1.7,min:1820,max:1900}];score=0;lives=3;camera=0;won=false;updateHUD()}
+function updateHUD(){document.getElementById('proof').textContent=proofs.filter(p=>p.got).length;document.getElementById('score').textContent=score;document.getElementById('lives').textContent=lives}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';toastTimer=1.5}
+function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off))}
+bind('left','left');bind('right','right');
+document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(active&&player.on){player.vy=-12.8;player.on=false}});
+document.getElementById('start').onclick=()=>{reset();active=true;document.getElementById('overlay').style.display='none'};
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function draw(){
+const sky=ctx.createLinearGradient(0,0,0,innerHeight);sky.addColorStop(0,'#72b9c0');sky.addColorStop(1,'#d7d99a');ctx.fillStyle=sky;ctx.fillRect(0,0,innerWidth,innerHeight);
+let ground=innerHeight-105;
+ctx.save();ctx.translate(-camera,0);
+ // distant hills
+ for(let i=0;i<9;i++){ctx.fillStyle=i%2?'#5b9471':'#477d67';ctx.beginPath();ctx.arc(i*330+90,ground+25,145,Math.PI,0);ctx.fill()}
+ // ground
+ rect(0,ground,worldW,110,'#426b43');rect(0,ground,worldW,13,'#8eb75e');
+ // platforms
+ platforms.slice(1).forEach(p=>{let y=ground+p.y;rect(p.x,y,p.w,18,'#805b3b');rect(p.x,y,p.w,5,'#a8c76c')});
+ // trees
+ for(let x=100;x<worldW;x+=240){rect(x+24,ground-90,18,92,'#69452f');ctx.fillStyle='#28634d';ctx.beginPath();ctx.arc(x+32,ground-104,47,0,Math.PI*2);ctx.fill();ctx.fillStyle='#39805a';ctx.beginPath();ctx.arc(x+4,ground-112,28,0,Math.PI*2);ctx.fill()}
+ // proof fragments
+ proofs.forEach(p=>{if(!p.got){let y=ground+p.y;ctx.save();ctx.translate(p.x,y+Math.sin(Date.now()/220+p.x)*4);ctx.rotate(Math.PI/4);rect(-9,-9,18,18,'#f5d45e');ctx.restore();ctx.fillStyle='#fff4b0';ctx.font='12px sans-serif';ctx.fillText('✦',p.x-4,y-16)}});
+ // chest
+ rect(2150,ground-43,48,40,'#9b542d');rect(2146,ground-48,56,12,'#e5b64d');rect(2170,ground-36,8,12,'#ffe28a');
+ // slimes
+ slimes.forEach(s=>{rect(s.x,ground-35,34,30,'#65d68a');rect(s.x+7,ground-25,5,5,'#173a35');rect(s.x+22,ground-25,5,5,'#173a35')});
+ // player
+ let py=ground+player.y; if(player.inv>0&&Math.floor(Date.now()/90)%2===0){}else{
+ rect(player.x,py,player.w,player.h,'#e9a64e');rect(player.x+5,py+7,24,15,'#f1d3a0');rect(player.x+8,py+12,5,5,'#1b2c39');rect(player.x+22,py+12,5,5,'#1b2c39');rect(player.x+7,py+34,8,12,'#314c70');rect(player.x+21,py+34,8,12,'#314c70');rect(player.x+4,py-7,26,9,'#b94d3c');
+ }
+ ctx.restore();
+}
+let last=0;
+function loop(ts){let dt=Math.min((ts-last)/16.67||1,2);last=ts;
+ if(active&&!won){
+ const oldY=player.y;player.vx=keys.left?-4.2:keys.right?4.2:0;player.x=Math.max(0,Math.min(worldW-player.w,player.x+player.vx*dt));player.vy+=.62*dt;player.y+=player.vy*dt;player.on=false;
+ // platform collision, coordinate relative to ground (y is negative above ground)
+ platforms.forEach(p=>{let top=p.y;let oldBottom=oldY+player.h, newBottom=player.y+player.h;if(player.vy>=0&&oldBottom<=top&&newBottom>=top&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=top-player.h;player.vy=0;player.on=true}});
+ if(player.y>40){lives--;player.x=Math.max(40,player.x-100);player.y=-100;player.vy=0;updateHUD();if(lives<=0){active=false;showEnd('OUT OF LIVES','Try again and collect the proof fragments.')}} 
+ proofs.forEach(p=>{if(!p.got&&Math.abs(player.x-p.x)<32&&Math.abs(player.y-p.y)<45){p.got=true;score+=100;updateHUD();toast('PROOF FOUND! +100')}})
+ slimes.forEach(s=>{s.x+=s.v*dt;if(s.x<s.min||s.x>s.max)s.v*=-1;if(player.inv<=0&&player.x+player.w>s.x&&player.x<s.x+34&&player.y+player.h>-40&&player.y<0){lives--;player.inv=1.4;player.vy=-7;updateHUD();toast('SLIME HIT!');if(lives<=0){active=false;showEnd('HUNT OVER','The slimes got you. Give it another try!')}}});
+ if(player.inv>0)player.inv-=.02*dt;
+ camera=Math.max(0,Math.min(worldW-innerWidth,player.x-innerWidth*.36));
+ if(player.x>2120){if(proofs.every(p=>p.got)){won=true;active=false;showEnd('BOUNTY COMPLETE!','You found every proof fragment! Final score: '+score)}else toastTimer=toastTimer||0.01}
+ }
+ if(toastTimer>0){toastTimer-=.016;if(toastTimer<=0)document.getElementById('toast').style.display='none'}
+ draw();requestAnimationFrame(loop)}
+function showEnd(title,msg){document.querySelector('.panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p class="small">POIDH: PROOF HUNTER</p><button class="start" id="again">PLAY AGAIN</button>';document.getElementById('overlay').style.display='flex';document.getElementById('again').onclick=()=>{document.querySelector('.panel').innerHTML='<h1>POIDH:<br>PROOF HUNTER</h1><p>Adventure into the wild, collect 8 proof fragments, dodge the slime creatures, and find the hidden bounty chest.</p><p class="small">Touch ◀ ▶ to move · ⬆ to jump. Works in your phone browser.</p><button class="start" id="start">START ADVENTURE</button>';document.getElementById('start').onclick=()=>{reset();active=true;document.getElementById('overlay').style.display='none'};reset();active=true;document.getElementById('overlay').style.display='none'}}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
