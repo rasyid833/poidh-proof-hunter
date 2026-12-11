@@ -4,98 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#10152d">
-<meta name="description" content="POIDH Proof Hunter — collect proof, dodge hazards, complete bounties and let the community vote.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="POIDH: Proof Hunter">
-<meta property="og:description" content="Play. Capture. Earn. A tiny arcade adventure inspired by the POIDH community.">
-<meta property="og:image" content="og-image.png">
-<title>POIDH: Proof Hunter</title>
+<meta name="description" content="POIDH Bounty Adventure — explore, discover quests and collect proof.">
+<title>POIDH: Bounty Adventure</title>
 <style>
-:root{--ink:#f7f7ff;--muted:#aeb8db;--bg:#10152d;--panel:#1b2345;--purple:#9b6cff;--gold:#ffd45c;--mint:#7df0c2}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#28366a 0%,#10152d 62%);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
-body{padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;justify-content:center}
-main{width:min(100%,820px);padding:14px 0 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:950;letter-spacing:-.04em;font-size:clamp(20px,5vw,30px)}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffdf71,#ff9f4c);display:grid;place-items:center;font-size:24px;box-shadow:0 5px 0 #a75d36}
-.pill{border:1px solid #6472a6;border-radius:99px;padding:7px 11px;color:#d9def7;font-size:11px;font-weight:800;letter-spacing:.08em}
-.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:12px 2px}.intro h1{font-size:clamp(26px,7vw,44px);line-height:.95;letter-spacing:-.055em;margin:0}.intro h1 span{color:var(--gold)}.intro p{color:var(--muted);font-size:13px;margin:8px 0 0;max-width:430px;line-height:1.45}
-.game-shell{position:relative;border:2px solid #6474b4;border-radius:24px;overflow:hidden;background:#17244c;box-shadow:0 18px 55px #050817aa}
+:root{--bg:#10152d;--panel:#20294e;--ink:#f7f5ff;--muted:#b7c2e7;--gold:#ffd45c;--mint:#7df0c2;--purple:#a47bff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#29396f,#10152d 65%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);display:flex;justify-content:center;overscroll-behavior:none}
+main{width:min(100%,900px);padding:12px 0 22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.brand{font-weight:950;font-size:clamp(18px,5vw,27px);letter-spacing:-.05em}.brand span{color:var(--gold)}
+.tag{font-size:10px;font-weight:900;letter-spacing:.08em;border:1px solid #6675ad;border-radius:99px;padding:7px 10px;color:#dce2ff}
+h1{font-size:clamp(25px,6vw,39px);line-height:1;margin:10px 0 6px;letter-spacing:-.05em}h1 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.stat,.panel{background:#1b2446;border:1px solid #526294;border-radius:14px;padding:10px}
+.stat b{display:block;color:var(--gold);font-size:17px}.stat small{font-size:9px;color:var(--muted);font-weight:900;letter-spacing:.08em}
+.world{position:relative;border:2px solid #7384c3;border-radius:18px;overflow:hidden;background:#18264a;box-shadow:0 14px 40px #05081799}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
-.hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;font-weight:900;text-shadow:0 2px 4px #10152d}.hud span{background:#121a3dbb;border:1px solid #8191c566;border-radius:12px;padding:7px 10px}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#0c1230a8;backdrop-filter:blur(5px)}.modal{width:min(100%,390px);text-align:center;background:linear-gradient(160deg,#27366d,#171e40);border:1px solid #8293d4;border-radius:22px;padding:22px;box-shadow:0 15px 40px #06091c99}.mascot{font-size:52px;line-height:1.2}.modal h2{font-size:28px;letter-spacing:-.04em;margin:5px 0}.modal p{color:#c5ccef;font-size:13px;line-height:1.5;margin:8px 0 16px}
-.btn{border:0;border-radius:14px;padding:13px 20px;background:linear-gradient(180deg,#ffe17a,#ffb943);color:#382447;font-weight:950;font-size:15px;box-shadow:0 4px 0 #b86d38;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b86d38}.small{font-size:11px;color:#aeb8db;margin-top:12px}
-.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 4px;user-select:none;-webkit-user-select:none}
-.pad{display:flex;gap:10px}.control{width:64px;height:58px;border-radius:17px;border:1px solid #7788c4;background:linear-gradient(180deg,#354579,#202b54);color:white;font-size:23px;font-weight:900;box-shadow:0 4px 0 #111a3b;touch-action:none}.control.jump{width:104px;background:linear-gradient(180deg,#a477ff,#7048d5);border-color:#c4a9ff}.control:active,.control.active{transform:translateY(3px);box-shadow:0 1px 0 #111a3b}
-.hint{font-size:11px;color:#9eacd7;line-height:1.4;text-align:center;max-width:150px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.stat{background:#1a2345;border:1px solid #46568d;border-radius:15px;padding:11px}.stat b{display:block;color:var(--gold);font-size:17px}.stat small{color:#aeb8db;font-size:10px;font-weight:800;letter-spacing:.07em}
-.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;color:#9eacd7;font-size:11px}.footer a{color:#d6c5ff;text-decoration:none;border-bottom:1px solid #8063c8}.footer a:hover{color:white}
-@media(max-width:440px){main{padding-top:8px}.top{margin-bottom:6px}.intro{margin:8px 2px}.intro p{font-size:12px}.control{width:58px;height:54px}.control.jump{width:90px}.hint{font-size:10px}.cards{gap:6px}.stat{padding:9px}}
+.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
+.hud span{background:#111a3ddd;border:1px solid #8293c477;border-radius:9px;padding:6px 8px;font-size:10px;font-weight:900;text-shadow:0 1px 3px #000}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#0b1230bb;backdrop-filter:blur(4px)}
+.modal{max-width:410px;width:100%;background:linear-gradient(150deg,#303e78,#171f42);border:1px solid #8999d3;border-radius:18px;padding:17px;text-align:center;box-shadow:0 12px 36px #0008}
+.mascot{font-size:40px}.modal h2{margin:3px 0 7px;font-size:24px}.modal p{font-size:12px;line-height:1.45;color:#d1d9fa;margin:5px 0 13px}
+button{font:inherit;cursor:pointer}.primary{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(#ffe58a,#ffb93e);color:#392342;font-weight:950;box-shadow:0 4px #a96232}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px}
+.pad{display:flex;gap:8px}.ctrl{width:58px;height:52px;border-radius:14px;border:1px solid #7b8cc7;background:linear-gradient(#3a4c83,#202c55);color:white;font-size:21px;font-weight:900;touch-action:none;user-select:none}
+.ctrl.action{width:90px;background:linear-gradient(#a47bff,#704bd1);border-color:#c8b5ff;font-size:13px}
+.ctrl:active,.ctrl.active{transform:translateY(2px);filter:brightness(1.2)}
+.hint{font-size:10px;color:var(--muted);text-align:center;line-height:1.35}
+.panels{display:grid;grid-template-columns:1.2fr 1fr;gap:9px}
+.panel h3{font-size:13px;margin:0 0 7px;color:var(--gold)}.panel p{font-size:11px;line-height:1.4;color:var(--muted);margin:4px 0}
+.quest{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:6px 0;border-top:1px solid #465582}
+.quest b{color:#fff}.quest small{color:var(--mint)}
+.footer{font-size:10px;color:#9eacd7;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}.footer a{color:#d9caff}
+@media(max-width:520px){.panels{grid-template-columns:1fr}.ctrl{width:54px;height:49px}.ctrl.action{width:82px}.tag{font-size:9px}}
 </style>
 </head>
-<body>
-<main>
-  <div class="top"><div class="brand"><div class="brand-mark">📸</div><div>poidh <span style="color:#ffd45c">/</span> proof hunter</div></div><div class="pill">COMMUNITY ARCADE · v1.0</div></div>
-  <section class="intro"><div><h1>PLAY. <span>CAPTURE.</span><br>CLAIM.</h1><p>Dash through the wild, collect proof, and finish the bounty. The community decides what counts.</p></div></section>
-  <div class="game-shell">
-    <canvas id="game" width="960" height="540" aria-label="POIDH Proof Hunter game"></canvas>
-    <div class="hud"><span id="score">⭐ 000</span><span id="proof">📸 PROOF 0/8</span><span id="lives">❤️❤️❤️</span></div>
-    <div class="overlay" id="overlay"><div class="modal"><div class="mascot">🐱📸</div><h2 id="modalTitle">PROOF HUNTER</h2><p id="modalText">A bounty just dropped! Collect 8 proof tokens, dodge the glitches, then submit your evidence to the community.</p><button class="btn" id="start">START HUNT →</button><div class="small">Touch ◀ ▶ to move · ▲ to jump<br>Keyboard: A/D or ←/→ · Space to jump</div></div></div>
-  </div>
-  <div class="controls">
-    <div class="pad"><button class="control" id="left" aria-label="Move left">◀</button><button class="control" id="right" aria-label="Move right">▶</button></div>
-    <div class="hint">MOVE & DODGE<br>Collect 📸 proof tokens</div>
-    <button class="control jump" id="jump" aria-label="Jump">▲ JUMP</button>
-  </div>
-  <div class="cards">
-    <div class="stat"><b id="best">000</b><small>PERSONAL BEST</small></div>
-    <div class="stat"><b id="bounty">0 / 8</b><small>BOUNTY PROOF</small></div>
-    <div class="stat"><b id="votes">0%</b><small>COMMUNITY VOTE</small></div>
-  </div>
-  <div class="footer"><span>Built for the POIDH mobile game bounty · MIT License</span><span><a href="https://docs.poidh.xyz" target="_blank" rel="noopener">About POIDH</a> · <a href="https://poidh.xyz" target="_blank" rel="noopener">Explore POIDH</a> · <a href="https://github.com/" target="_blank" rel="noopener" id="repoLink">Open source</a></span></div>
+<body><main>
+<header><div class="brand">🧭 poidh <span>/</span> bounty adventure</div><div class="tag">PROOF HUNTER · v2.0</div></header>
+<h1>EXPLORE. <em>HUNT.</em> PROVE.</h1>
+<p class="sub">Explore the POIDH world, visit the bounty board, and collect evidence on your adventures. Game rewards are fictional points — real claims happen on POIDH.</p>
+<div class="stats">
+ <div class="stat"><b id="xp">0 XP</b><small>HUNTER XP</small></div>
+ <div class="stat"><b id="proof">0 / 3</b><small>PROOF FOUND</small></div>
+ <div class="stat"><b id="level">LEVEL 1</b><small>HUNTER RANK</small></div>
+</div>
+<div class="world">
+ <canvas id="game" width="960" height="540" aria-label="POIDH Bounty Adventure game"></canvas>
+ <div class="hud"><span id="zone">🏘️ HUNTER VILLAGE</span><span id="task">MISSION: VISIT THE BOARD</span></div>
+ <div class="overlay" id="overlay"><div class="modal"><div class="mascot">🧭🐱</div><h2 id="modalTitle">BOUNTY ADVENTURE</h2><p id="modalText">Welcome, hunter! Explore the village. Find the glowing bounty board, accept your first mission, then travel to the forest to collect 3 pieces of proof.</p><button class="primary" id="start">START ADVENTURE →</button><p style="font-size:10px;margin-bottom:0">Move with ◀ ▶ or A/D. Jump with ▲ or Space. Walk up to the board and press INTERACT.</p></div></div>
+</div>
+<div class="controls">
+ <div class="pad"><button class="ctrl" id="left" aria-label="Move left">◀</button><button class="ctrl" id="right" aria-label="Move right">▶</button></div>
+ <div class="hint">EXPLORE THE MAP<br>Find the board & glowing clues</div>
+ <div class="row"><button class="ctrl" id="interact">◎<br><small style="font-size:9px">USE</small></button><button class="ctrl action" id="jump">▲ JUMP</button></div>
+</div>
+<div class="panels">
+ <section class="panel"><h3>📜 BOUNTY JOURNAL</h3><div class="quest"><span><b id="questName">The Missing Proof</b><br><small id="questDesc">Visit the board to accept</small></span><small id="questState">LOCKED</small></div><p id="message">Tip: the glowing board is in the village. Explore to find it!</p></section>
+ <section class="panel"><h3>🗺️ WORLD GUIDE</h3><p>🏘️ Village — accept missions</p><p>🌲 Forest — search for 3 proof clues</p><p>🪨 Cave — unlock after your first mission</p><p>💡 Stand near an object and press USE.</p></section>
+</div>
+<div class="footer"><span>POIDH Bounty Adventure · MIT License</span><a href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener">Open game bounty</a><a href="https://poidh.xyz" target="_blank" rel="noopener">Explore POIDH</a><a href="https://github.com/rasyid833/poidh-proof-hunter" target="_blank" rel="noopener">Source code</a></div>
 </main>
 <script>
 (()=>{
-const c=document.getElementById('game'),ctx=c.getContext('2d'),W=960,H=540;
-const $=id=>document.getElementById(id);
-let state='ready',score=0,proof=0,lives=3,best=+(localStorage.getItem('phBest')||0),frame=0,speed=5,shake=0,items=[],particles=[],platforms=[],lastSpawn=0;
-$('best').textContent=String(best).padStart(3,'0');
-const player={x:150,y:380,w:58,h:68,vx:0,vy:0,on:false,inv:0,face:1};
+const c=document.getElementById('game'),g=c.getContext('2d'),W=960,H=540,$=id=>document.getElementById(id);
+let mode='ready',zone=0,xp=+(localStorage.getItem('baXP')||0),proof=0,accepted=false,done=false,frame=0,cam=0,msg='Tip: the glowing board is in the village. Explore to find it!';
 const keys={left:false,right:false,jump:false};
-function reset(){score=0;proof=0;lives=3;frame=0;speed=5;shake=0;items=[];particles=[];lastSpawn=0;player.x=150;player.y=370;player.vx=0;player.vy=0;player.inv=0;platforms=[{x:0,y:455,w:960,h:90},{x:390,y:365,w:155,h:18},{x:700,y:315,w:140,h:18}];for(let i=0;i<5;i++)spawnProof(500+i*170);updateHud()}
-function updateHud(){$('score').textContent='⭐ '+String(score).padStart(3,'0');$('proof').textContent='📸 PROOF '+proof+'/8';$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('bounty').textContent=proof+' / 8';$('votes').textContent=Math.min(99,Math.round(proof/8*100))+'%'}
-function spawnProof(x){items.push({x,y:300+Math.random()*105,r:19,type:'proof',got:false,phase:Math.random()*6})}
-function spawnHazard(x){items.push({x,y:420,r:24,type:'hazard',got:false})}
-function burst(x,y,color,n=10){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.8)*8,life:30,color})}
-function start(){reset();state='play';$('overlay').style.display='none';loop()}
-function finish(win){state='over';$('modalTitle').textContent=win?'BOUNTY COMPLETE!':'HUNT OVER';$('modalText').textContent=win?'You collected all 8 proof tokens. Your claim is ready for the community vote!':'You ran out of hearts. Every great hunter gets another shot — try again!';$('start').textContent=win?'HUNT AGAIN ↻':'TRY AGAIN ↻';$('overlay').style.display='flex';if(score>best){best=score;localStorage.setItem('phBest',best);$('best').textContent=String(best).padStart(3,'0')}}
-function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function drawBg(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#67b7f4');g.addColorStop(.62,'#b4e9e4');g.addColorStop(1,'#5fbd9b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#ffffff77';for(let i=0;i<6;i++){let x=((i*210-frame*.25)%(W+180)+W+180)%(W+180)-90;ctx.beginPath();ctx.arc(x,100+i%3*42,28,0,7);ctx.arc(x+30,93+i%3*42,37,0,7);ctx.arc(x+65,105+i%3*42,25,0,7);ctx.fill()}
-ctx.fillStyle='#6198a8';for(let i=0;i<9;i++){let x=((i*150-frame*.65)%(W+160)+W+160)%(W+160)-80;ctx.beginPath();ctx.moveTo(x,430);ctx.lineTo(x+55,260+(i%3)*45);ctx.lineTo(x+115,430);ctx.fill()}
+const hero={x:110,y:390,w:42,h:62,vy:0,on:false,face:1};
+const worldW=2100,ground=458;
+const board={x:480,y:390,w:70,h:68};
+const clues=[{x:1130,y:410,got:false,label:'Old camera'},{x:1450,y:365,got:false,label:'Trail marker'},{x:1770,y:410,got:false,label:'Lost badge'}];
+function hud(){ $('xp').textContent=xp+' XP';$('proof').textContent=proof+' / 3';$('level').textContent='LEVEL '+(1+Math.floor(xp/150));$('zone').textContent=zone===0?'🏘️ HUNTER VILLAGE':zone===1?'🌲 WHISPERING FOREST':'🪨 OLD CAVE';$('task').textContent=done?'MISSION COMPLETE':!accepted?'MISSION: VISIT THE BOARD':'MISSION: FIND PROOF '+proof+'/3';$('questState').textContent=done?'COMPLETED':accepted?'IN PROGRESS':'LOCKED';$('questDesc').textContent=done?'Return to the board for your next adventure':accepted?'Find 3 glowing clues in the forest':'Visit the board to accept';$('message').textContent=msg}
+function reset(){hero.x=110;hero.y=ground-62;hero.vy=0;cam=0;frame=0;proof=0;accepted=false;done=false;clues.forEach(o=>o.got=false);msg='Find the glowing bounty board in the village, then press USE.';hud();draw()}
+function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function tree(x,y,s=1){g.fillStyle='#68452f';g.fillRect(x-7*s,y,14*s,45*s);g.fillStyle='#267b62';g.beginPath();g.arc(x,y-8*s,34*s,0,7);g.fill();g.fillStyle='#3aa879';g.beginPath();g.arc(x-13*s,y-19*s,20*s,0,7);g.fill()}
+function drawWorld(){
+ let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,zone?'#243d69':'#6ab8ed');sky.addColorStop(1,zone?'#5b806e':'#b4e8c9');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ for(let i=0;i<7;i++){let xx=((i*190-cam*.25)%(W+160)+W+160)%(W+160)-60;g.fillStyle='#ffffff66';g.beginPath();g.arc(xx,95+(i%3)*35,25,0,7);g.arc(xx+27,90+(i%3)*35,32,0,7);g.arc(xx+58,100+(i%3)*35,22,0,7);g.fill()}
+ if(zone===0){
+  for(let i=0;i<8;i++){let xx=i*300-cam*.5;rect(xx,320,110,138,i%2?'#a66e55':'#b77b58');rect(xx-8,310,126,20,'#704d59');rect(xx+40,390,30,68,'#543d54');rect(xx+15,340,25,25,'#8dd6e6');rect(xx+72,340,22,25,'#8dd6e6')}
+  tree(860-cam*.4,375,.8);tree(1040-cam*.4,375,.7);
+ }else{
+  for(let i=0;i<15;i++)tree(i*155-cam*.45,390,.7+(i%3)*.12);
+  g.fillStyle='#263f4c';g.beginPath();g.moveTo(1850-cam*.3,458);g.lineTo(1940-cam*.3,260);g.lineTo(2030-cam*.3,458);g.fill();
+ }
+ rect(0,ground,W,H-ground,'#3e8c61');rect(0,ground,W,12,'#86d56e');
+ for(let i=0;i<50;i++){let xx=((i*45-cam)%(W+45)+W+45)%(W+45);rect(xx,ground-5,4,7,'#d5e88b')}
+ if(zone===0){let bx=board.x-cam;g.fillStyle='#5b3c34';g.fillRect(bx,board.y,board.w,board.h);g.fillStyle='#f4d36c';g.fillRect(bx+8,board.y+8,board.w-16,board.h-16);g.fillStyle='#6c4b36';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('BOUNTY',bx+35,board.y+34);g.fillText('BOARD',bx+35,board.y+54);g.fillStyle='#fff18a';g.beginPath();g.arc(bx+35,board.y-13+Math.sin(frame*.1)*5,8,0,7);g.fill()}
+ clues.forEach((o,i)=>{if(o.got)return;let xx=o.x-cam;if(xx>-30&&xx<W+30){g.fillStyle='#ffe36a';g.beginPath();g.arc(xx,o.y+Math.sin(frame*.08+i)*6,20,0,7);g.fill();g.strokeStyle='#fff7bd';g.lineWidth=4;g.stroke();g.font='23px system-ui';g.textAlign='center';g.fillText(['📷','🧭','🎖️'][i],xx,o.y+8)}});
+ // path sign
+ if(zone===0){g.fillStyle='#69472f';g.fillRect(770-cam,380,12,78);g.fillStyle='#f0d18a';g.fillRect(745-cam,373,65,28);g.fillStyle='#493d42';g.font='bold 12px system-ui';g.textAlign='center';g.fillText('FOREST →',778-cam,391)}
 }
-function drawWorld(){drawBg();ctx.fillStyle='#398d68';ctx.fillRect(0,455,W,85);ctx.fillStyle='#79d477';ctx.fillRect(0,449,W,12);for(let i=0;i<35;i++){let x=((i*42-frame*speed)%(W+42)+W+42)%(W+42);ctx.fillStyle=i%2?'#f7d86b':'#e9f5a2';ctx.fillRect(x,446,5,7)}
-platforms.forEach(p=>{rect(p.x,p.y,p.w,p.h,8,'#8b5a43');rect(p.x,p.y,p.w,8,5,'#8ce17a')});
-}
-function drawPlayer(){ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);if(player.inv>0&&Math.floor(frame/4)%2===0)ctx.globalAlpha=.35;ctx.scale(player.face,1);
-ctx.fillStyle='#fff4e7';ctx.beginPath();ctx.moveTo(-22,-17);ctx.lineTo(-25,-42);ctx.lineTo(-5,-27);ctx.lineTo(12,-29);ctx.lineTo(27,-43);ctx.lineTo(27,-12);ctx.quadraticCurveTo(35,22,0,29);ctx.quadraticCurveTo(-35,20,-22,-17);ctx.fill();
-ctx.fillStyle='#30264c';ctx.fillRect(-17,-13,13,8);ctx.fillRect(5,-13,13,8);ctx.fillStyle='#f08c9b';ctx.fillRect(-4,-1,9,6);ctx.fillStyle='#7f4de0';ctx.fillRect(-19,24,38,21);ctx.fillStyle='#ffd45c';ctx.fillRect(-5,29,10,10);ctx.fillStyle='#29233e';ctx.fillRect(-17,43,13,12);ctx.fillRect(5,43,13,12);ctx.restore()}
-function drawItems(){items.forEach(o=>{if(o.got)return;let y=o.y+(o.type==='proof'?Math.sin(frame*.08+o.phase)*7:0);if(o.type==='proof'){ctx.save();ctx.translate(o.x,y);ctx.rotate(Math.sin(frame*.04)*.12);ctx.fillStyle='#ffdf68';ctx.strokeStyle='#d28a35';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,o.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#7b4a30';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('📸',0,1);ctx.restore()}else{ctx.font='36px system-ui';ctx.textAlign='center';ctx.fillText('⚡',o.x,y+12)}})}
-function drawParticles(){particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/30);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);ctx.globalAlpha=1})}
-function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
-function update(){frame++;speed=5+Math.min(4,frame/900);if(keys.left){player.vx-=.7;player.face=-1}if(keys.right){player.vx+=.7;player.face=1}player.vx*=.84;player.vx=Math.max(-6,Math.min(6,player.vx));player.x+=player.vx;player.x=Math.max(0,Math.min(W-player.w,player.x));
-if(keys.jump&&player.on){player.vy=-15;player.on=false;burst(player.x+28,player.y+60,'#ffffff',4)}player.vy+=.72;player.y+=player.vy;player.on=false;
-platforms.forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+20&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}});
-if(player.y+player.h>455){player.y=455-player.h;player.vy=0;player.on=true}
-items.forEach(o=>{o.x-=speed;if(!o.got&&collide(player,{x:o.x-o.r,y:o.y-o.r,w:o.r*2,h:o.r*2})){o.got=true;if(o.type==='proof'){proof++;score+=100;burst(o.x,o.y,'#ffd45c',14);if(proof>=8){score+=250;updateHud();finish(true)}}else if(player.inv<=0){lives--;player.inv=85;shake=12;burst(player.x+25,player.y+30,'#ff6480',16);if(lives<=0)finish(false)}}});
-items=items.filter(o=>o.x>-80&&!o.got);if(frame-lastSpawn>105){let x=W+60;Math.random()<.73?spawnProof(x):spawnHazard(x);lastSpawn=frame}
-particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.life--});particles=particles.filter(p=>p.life>0);if(player.inv>0)player.inv--;score+=1;updateHud()}
-function draw(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.8}drawWorld();drawItems();drawParticles();drawPlayer();ctx.restore()}
-let raf=0;function loop(){if(state!=='play')return;update();draw();raf=requestAnimationFrame(loop)}
-function idle(){drawWorld();drawItems();drawPlayer()}
-function bindHold(id,key){let el=$(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
-bindHold('left','left');bindHold('right','right');bindHold('jump','jump');
-window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if([' ','ArrowUp','w','W'].includes(e.key)){keys.jump=true;e.preventDefault()}});
+function drawHero(){let px=hero.x-cam,py=hero.y;g.save();g.translate(px+hero.w/2,py+hero.h/2);g.scale(hero.face,1);g.fillStyle='#fff1df';g.beginPath();g.moveTo(-18,-12);g.lineTo(-22,-31);g.lineTo(-5,-22);g.lineTo(15,-29);g.lineTo(22,-13);g.quadraticCurveTo(29,22,0,27);g.quadraticCurveTo(-29,20,-18,-12);g.fill();g.fillStyle='#332744';g.fillRect(-13,-9,9,7);g.fillRect(5,-9,9,7);g.fillStyle='#a47bff';g.fillRect(-16,23,32,23);g.fillStyle='#ffd45c';g.fillRect(-5,28,10,10);g.fillStyle='#332744';g.fillRect(-14,44,10,13);g.fillRect(5,44,10,13);g.fillStyle='#65452e';g.fillRect(14,-18,22,5);g.fillStyle='#ffd45c';g.fillRect(30,-22,5,13);g.restore()}
+function draw(){g.clearRect(0,0,W,H);drawWorld();drawHero()}
+function near(a,b,d=90){return Math.abs(a-b)<d}
+function interact(){if(mode!=='play')return;if(zone===0&&near(hero.x+hero.w/2,board.x+35,100)){if(!accepted){accepted=true;msg='Bounty accepted! Head right into the forest and collect all 3 glowing clues.'}else if(done){msg='You completed The Missing Proof! You earned 100 XP. Explore the forest again or replay.'}else{msg='Mission active: find the 3 glowing proof clues in the forest.'}hud();return}
+ if(zone===0&&hero.x>720){zone=1;hero.x=850;cam=hero.x-350;msg='Welcome to Whispering Forest. Search for the glowing clues!';hud();draw();return}
+ let clue=clues.find(o=>!o.got&&near(hero.x,o.x,75));if(zone===1&&clue&&accepted){clue.got=true;proof++;xp+=25;localStorage.setItem('baXP',xp);msg='Proof found: '+clue.label+'! ('+proof+'/3)';if(proof===3){done=true;xp+=25;localStorage.setItem('baXP',xp);msg='All proof found! Return to the village bounty board to complete the mission.'}hud();draw();return}
+ msg='Nothing to interact with nearby. Explore and look for glowing objects.';hud()}
+function update(){if(mode!=='play')return;frame++;if(keys.left){hero.x-=4;hero.face=-1}if(keys.right){hero.x+=4;hero.face=1}hero.x=Math.max(0,Math.min(worldW-hero.w,hero.x));if(keys.jump&&hero.on){hero.vy=-13;hero.on=false}hero.vy+=.65;hero.y+=hero.vy;if(hero.y+hero.h>=ground){hero.y=ground-hero.h;hero.vy=0;hero.on=true}else hero.on=false;
+ if(zone===0&&hero.x>790){zone=1;msg='You entered Whispering Forest. Find the three glowing proof clues.';hud()}if(zone===1&&hero.x<790){zone=0;msg='Back in Hunter Village. Visit the bounty board.';hud()}
+ cam=Math.max(0,Math.min(worldW-W,hero.x-350));draw()}
+function loop(){if(mode!=='play')return;update();requestAnimationFrame(loop)}
+function start(){mode='play';$('overlay').style.display='none';reset();mode='play';loop()}
+function hold(id,key){let el=$(id);let down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
+hold('left','left');hold('right','right');hold('jump','jump');$('interact').addEventListener('click',interact);$('start').addEventListener('click',start);
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if([' ','ArrowUp','w','W'].includes(e.key)){keys.jump=true;e.preventDefault()}if(e.key==='e'||e.key==='E'||e.key==='Enter')interact()});
 window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false;if([' ','ArrowUp','w','W'].includes(e.key))keys.jump=false});
-$('start').addEventListener('click',start);reset();idle();
+hud();draw();
 })();
-</script>
-</body></html>
+</script></body></html>
